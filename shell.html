@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://base-rpc.publicnode.com https://ethereum-rpc.publicnode.com; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23142e25'/%3E%3Cpath d='M8 9h20v5h-7v13h-6V14H8z' fill='%23c5ff74'/%3E%3C/svg%3E">
+  <title>Tillday · USDC daily close on Base</title>
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header class="wrap top">
+    <a class="brand" href="#start"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M8 9h20v5h-7v13h-6V14H8z" fill="#c5ff74"/><circle cx="26" cy="25" r="3" fill="#c5ff74"/></svg>Tillday</a>
+    <nav>
+      <a href="#guide">How it works</a>
+      <a href="https://github.com/tony8713/tillday" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </nav>
+  </header>
+  <main class="wrap" id="start">
+    <section class="hero">
+      <div class="lead">
+        <span class="kicker"><span class="dot"></span> BASE · NATIVE USDC</span>
+        <h1>Close the day.<br><span>Catch the odd ones.</span></h1>
+        <p class="intro">See what came in, what went out and which transfers deserve a second look. A statistical check runs in your browser, one UTC day at a time.</p>
+        <form id="scan" autocomplete="off">
+          <label for="wallet">Public wallet address</label>
+          <input id="wallet" aria-describedby="privacy" type="text" spellcheck="false" autocapitalize="off" required maxlength="44" placeholder="0x…" dir="ltr">
+          <div class="field-row">
+            <div>
+              <label for="day">Date · UTC</label>
+              <input id="day" type="date" required>
+            </div>
+            <button id="run" class="primary" type="submit">Check for free <span>→</span></button>
+          </div>
+        </form>
+        <p class="fine" id="privacy">No wallet connection. PublicNode receives the address and your IP for live scans. The sample stays offline.</p>
+        <progress id="progress" hidden max="1" value="0"></progress>
+        <p id="status" role="status"></p>
+      </div>
+      <aside class="preview" aria-label="Illustrative daily close">
+        <div class="slip">
+          <div class="apart"><b>Daily close</b><span class="badge">SAMPLE</span></div>
+          <div class="amount">+19.00 <small>USDC</small></div>
+          <p>Net flow · 25 transfers</p>
+          <svg role="img" aria-label="Sample running net inflows rise to 66 then drop to 19 after a 47 USDC transfer" viewBox="0 0 324 100">
+            <path d="M0 15h324M0 50h324M0 85h324" stroke="#416455" stroke-dasharray="4 5"/>
+            <path d="M0 85h88l4-5h8l3-5h9l4-6h9l3-5h8l4-5h9l4-7h9l4-6h8l3-6h9l4-6h8l4-5h8l4-6h8l4-7h59" stroke="#c5ff74" stroke-width="3" fill="none"/>
+            <path d="M285 16v49h39" stroke="#ffaf86" stroke-width="3" fill="none"/>
+            <circle cx="285" cy="65" r="4.5" fill="#ffaf86"/>
+          </svg>
+          <dl><div><dt>Received</dt><dd>66.00</dd></div><div><dt>Sent</dt><dd>47.00</dd></div></dl>
+          <div class="review-note"><strong>1 to review</strong><p>47.00 USDC sent · 17.1× the median transfer</p></div>
+          <button id="sample" type="button" class="lime">Open sample &amp; free exports <span>↗</span></button>
+          <p class="synthetic">Illustrative data only</p>
+        </div>
+      </aside>
+    </section>
+    <section class="panel" id="results" tabindex="-1" hidden>
+      <div class="apart">
+        <span class="kicker" id="kind"></span>
+        <button id="reset" type="button" class="plain">New scan ↑</button>
+      </div>
+      <h2 id="period"></h2>
+      <p class="fine" id="scope"></p>
+      <div id="totals" class="metrics"></div>
+      <div id="insights"></div>
+      <div id="offer">
+        <div class="apart">
+          <div><h3>Export this day</h3><p id="summary"></p></div>
+          <button id="unlock" type="button" class="primary">Get a day pass →</button>
+        </div>
+        <div id="downloads" hidden>
+          <button data-file="html">Printable HTML</button>
+          <button data-file="csv">Transfer CSV</button>
+          <button data-file="json">JSON</button>
+        </div>
+        <p id="pass-state" class="fine"></p>
+      </div>
+      <div id="checkout" hidden>
+        <h3>24 hours of exports</h3>
+        <p>One pass covers any wallet and any day from the last 30 days, for 24 hours from payment. Native USDC on Base only. No recurring charge. The exact price is 1 USDC plus a payer reference of less than one cent, excluding Base gas.</p>
+        <p><strong>No refunds.</strong> Onchain transfers cannot be reversed and no refund is offered. Try the free scan and the sample exports first. If an exact payment does not unlock the exports, report its hash in the <a href="https://github.com/tony8713/tillday/issues" target="_blank" rel="noreferrer">public issues</a>.</p>
+        <p>The payment check runs in your browser, so the pass is an honor system and not access control.</p>
+        <form id="quote" autocomplete="off">
+          <label for="payer">Public address you will pay from</label>
+          <input id="payer" type="text" required spellcheck="false" autocapitalize="off" placeholder="Your sending wallet, not an exchange" maxlength="44">
+          <button id="price" class="primary" type="submit">Check recipient &amp; show price</button>
+        </form>
+        <p id="payment-status" role="status"></p>
+        <div id="invoice" hidden>
+          <div class="invoice-row"><div>Exact USDC on Base (8453)<strong id="amount"></strong></div><button type="button" data-copy="amount">Copy</button></div>
+          <div class="invoice-row"><div>Receiver · shot.eth<code id="receiver"></code></div><button type="button" data-copy="receiver">Copy</button></div>
+          <p>Use your own wallet to make one regular <a href="https://basescan.org/token/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noreferrer">native USDC</a> transfer on Base. Check all digits and the receiving address. No exchange withdrawals, bridges, token approvals or rounded amounts. Transfers are irreversible.</p>
+          <p class="fine">The suffix helps identify the payment. It is not a secret, and blockchain receipts are public. Verification works once Base has settled the transfer, usually a minute or two after you send it.</p>
+        </div>
+        <form id="restore" autocomplete="off">
+          <label for="receipt">Paid already? Verify or restore your pass</label>
+          <input id="receipt" type="text" required spellcheck="false" autocapitalize="off" placeholder="0x… Base transaction hash" maxlength="68">
+          <button id="verify" class="primary" type="submit">Verify my payment</button>
+          <p class="fine">Use the same payer address above. Save the transaction hash to restore this pass after a reload. If verification fails, do not pay again: retry the same hash. Tillday never needs a key or recovery phrase.</p>
+          <p id="verify-status" role="status"></p>
+        </form>
+      </div>
+      <p id="notice" class="fine"></p>
+    </section>
+    <section id="guide">
+      <div class="apart"><h2>What you get</h2><button type="button" id="preview" class="plain">See a sample ↗</button></div>
+      <div class="features">
+        <article><span>01 / FREE</span><h3>Reconcile a day</h3><p>Count incoming and outgoing USDC transfers. Check net movement and unique senders. Deposits are not proof of revenue.</p></article>
+        <article><span>02 / FREE</span><h3>Find the outliers</h3><p>Statistics computed in your browser highlight unusual transfers. With fewer than eight varied entries, see totals without a score.</p></article>
+        <article><span>03 / DAY PASS</span><h3>Export for review</h3><p>Get a printable HTML report, CSV for reconciliation and JSON for scripts. One 24-hour pass costs between 1 and 1.01 USDC, plus gas. No refunds.</p></article>
+      </div>
+      <details><summary>Is this AI?</summary><p>No language model, no pretrained model and no AI service. It is statistics: an isolation forest, a standard outlier detection method, fits 80 small trees from scratch to the selected day's transfers in your browser. It compares amount, direction, time, nearby transfers and counterparty frequency, and the explanations are fixed templates. It helps you decide what to review, not whether an address is safe. The score is not a fraud probability.</p></details>
+      <details><summary>What is covered?</summary><p>Native USDC ERC-20 transfers from the last 30 days only, as returned by a public Base RPC. Zero values and transfers to yourself are excluded. No other tokens, exchange activity, fees or identity labels. Current-day results stop at a finalized block and may lag. Days with more than 1,500 transfers are not supported, and the public RPC can be slow or unavailable. Run a free scan before buying.</p></details>
+      <details><summary>Is a wallet connection required?</summary><p>No. Live scans query Base via PublicNode. The receiving name is verified on Ethereum via PublicNode before showing an invoice. The app never signs anything, never reads keys and has no analytics. To pay, send the exact amount in your own wallet and paste the public transaction hash. If there is a problem, do not pay twice.</p></details>
+    </section>
+    <noscript>This file uses local JavaScript. Open it in a modern browser with JavaScript enabled.</noscript>
+  </main>
+  <footer class="wrap apart"><span>Tillday · Built by Tony · Independent project, not an official Snapshot, Base or Circle product</span><a href="https://github.com/tony8713/tillday/issues" target="_blank" rel="noreferrer">Public support · no private data ↗</a></footer>
+  <script type="module">__APP__</script>
+</body>
+</html>
