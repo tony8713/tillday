@@ -7,6 +7,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://base-rpc.publicnode.com https://ethereum-rpc.publicnode.com; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23142e25'/%3E%3Cpath d='M8 9h20v5h-7v13h-6V14H8z' fill='%23c5ff74'/%3E%3C/svg%3E">
   <title>Tillday · USDC daily close on Base</title>
+  <meta name="description" content="Check a day of Base USDC activity for free. A local machine learning model flags unusual transfers. No account or wallet connection needed.">
+  <meta property="og:title" content="Tillday · Reconcile Base USDC in your browser">
+  <meta property="og:description" content="Spot unusual transfers, then export a printable report, CSV or JSON. Free checks. A 24-hour export pass is 1.01 USDC.">
+  <meta property="og:type" content="website">
   <style>__STYLE__</style>
 </head>
 <body>
@@ -22,7 +26,7 @@
       <div class="lead">
         <span class="kicker"><span class="dot"></span> BASE · NATIVE USDC</span>
         <h1>Close the day.<br><span>Catch the odd ones.</span></h1>
-        <p class="intro">See what came in, what went out and which transfers deserve a second look. A statistical check runs in your browser, one UTC day at a time.</p>
+        <p class="intro">Check one day of Base USDC payments. A machine learning model runs in your browser to flag unusual transfers for review.</p>
         <form id="scan" autocomplete="off">
           <label for="wallet">Public wallet address</label>
           <input id="wallet" aria-describedby="privacy" type="text" spellcheck="false" autocapitalize="off" required maxlength="44" placeholder="0x…" dir="ltr">
@@ -79,26 +83,24 @@
       </div>
       <div id="checkout" hidden>
         <h3>24 hours of exports</h3>
-        <p>One pass covers any wallet and any day from the last 30 days, for 24 hours from payment. Native USDC on Base only. No recurring charge. The exact price is 1 USDC plus a payer reference of less than one cent, excluding Base gas.</p>
-        <p><strong>No refunds.</strong> Onchain transfers cannot be reversed and no refund is offered. Try the free scan and the sample exports first. If an exact payment does not unlock the exports, report its hash in the <a href="https://github.com/tony8713/tillday/issues" target="_blank" rel="noreferrer">public issues</a>.</p>
-        <p>The payment check runs in your browser, so the pass is an honor system and not access control.</p>
+        <p><strong>1.01 USDC on Base, plus gas.</strong> One transfer buys 24 hours of exports from payment time for any wallet and any day in the last 30 days. No subscription.</p>
+        <p>Try a free scan and the sample first. Transfers are irreversible. For a failed unlock, retry the same receipt or <a href="https://github.com/tony8713/tillday/issues" target="_blank" rel="noreferrer">get help</a>. Never post private information or make a second payment to fix an error.</p>
+        <p class="fine">We trust you to use your own receipt. The pass is checked in your browser, not a secure paywall.</p>
         <form id="quote" autocomplete="off">
-          <label for="payer">Public address you will pay from</label>
-          <input id="payer" type="text" required spellcheck="false" autocapitalize="off" placeholder="Your sending wallet, not an exchange" maxlength="44">
-          <button id="price" class="primary" type="submit">Check recipient &amp; show price</button>
+          <button id="price" class="primary" type="submit">Verify receiver &amp; show address</button>
         </form>
         <p id="payment-status" role="status"></p>
         <div id="invoice" hidden>
           <div class="invoice-row"><div>Exact USDC on Base (8453)<strong id="amount"></strong></div><button type="button" data-copy="amount">Copy</button></div>
           <div class="invoice-row"><div>Receiver · shot.eth<code id="receiver"></code></div><button type="button" data-copy="receiver">Copy</button></div>
           <p>Use your own wallet to make one regular <a href="https://basescan.org/token/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noreferrer">native USDC</a> transfer on Base. Check all digits and the receiving address. No exchange withdrawals, bridges, token approvals or rounded amounts. Transfers are irreversible.</p>
-          <p class="fine">The suffix helps identify the payment. It is not a secret, and blockchain receipts are public. Verification works once Base has settled the transfer, usually a minute or two after you send it.</p>
+          <p class="fine">Blockchain receipts are public. Verification works once Base has marked the transfer safe, usually a minute or two after you send it.</p>
         </div>
         <form id="restore" autocomplete="off">
           <label for="receipt">Paid already? Verify or restore your pass</label>
           <input id="receipt" type="text" required spellcheck="false" autocapitalize="off" placeholder="0x… Base transaction hash" maxlength="68">
           <button id="verify" class="primary" type="submit">Verify my payment</button>
-          <p class="fine">Use the same payer address above. Save the transaction hash to restore this pass after a reload. If verification fails, do not pay again: retry the same hash. Tillday never needs a key or recovery phrase.</p>
+          <p class="fine">Save the hash to restore your pass after a reload. Tillday never needs a key, signature or recovery phrase.</p>
           <p id="verify-status" role="status"></p>
         </form>
       </div>
@@ -108,10 +110,10 @@
       <div class="apart"><h2>What you get</h2><button type="button" id="preview" class="plain">See a sample ↗</button></div>
       <div class="features">
         <article><span>01 / FREE</span><h3>Reconcile a day</h3><p>Count incoming and outgoing USDC transfers. Check net movement and unique senders. Deposits are not proof of revenue.</p></article>
-        <article><span>02 / FREE</span><h3>Find the outliers</h3><p>Statistics computed in your browser highlight unusual transfers. With fewer than eight varied entries, see totals without a score.</p></article>
-        <article><span>03 / DAY PASS</span><h3>Export for review</h3><p>Get a printable HTML report, CSV for reconciliation and JSON for scripts. One 24-hour pass costs between 1 and 1.01 USDC, plus gas. No refunds.</p></article>
+        <article><span>02 / FREE</span><h3>Find the outliers</h3><p>A local model compares each payment with the rest of the day. With fewer than eight varied entries, see totals without a score.</p></article>
+        <article><span>03 / DAY PASS</span><h3>Export for review</h3><p>Get a printable report, CSV to reconcile payments and JSON for agents. Pay 1.01 USDC plus gas for 24 hours of exports.</p></article>
       </div>
-      <details><summary>Is this AI?</summary><p>No language model, no pretrained model and no AI service. It is statistics: an isolation forest, a standard outlier detection method, fits 80 small trees from scratch to the selected day's transfers in your browser. It compares amount, direction, time, nearby transfers and counterparty frequency, and the explanations are fixed templates. It helps you decide what to review, not whether an address is safe. The score is not a fraud probability.</p></details>
+      <details><summary>How does the AI work?</summary><p>An isolation forest, an unsupervised machine learning model, fits 80 decision trees to one day of transfers. It compares amount, direction, timing and counterparty frequency locally. Notes use templates, not a language model. A score is not a fraud probability.</p></details>
       <details><summary>What is covered?</summary><p>Native USDC ERC-20 transfers from the last 30 days only, as returned by a public Base RPC. Zero values and transfers to yourself are excluded. No other tokens, exchange activity, fees or identity labels. Current-day results stop at a finalized block and may lag. Days with more than 1,500 transfers are not supported, and the public RPC can be slow or unavailable. Run a free scan before buying.</p></details>
       <details><summary>Is a wallet connection required?</summary><p>No. Live scans query Base via PublicNode. The receiving name is verified on Ethereum via PublicNode before showing an invoice. The app never signs anything, never reads keys and has no analytics. To pay, send the exact amount in your own wallet and paste the public transaction hash. If there is a problem, do not pay twice.</p></details>
     </section>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { DAY, RECIPIENT, STARTED, priceFor, validatePass } from './checkout.mjs'
+import { DAY, RECIPIENT, STARTED, validatePass } from './checkout.mjs'
 import { buildReport, exportCsv, exportPrint, sampleReport } from './report.mjs'
 
 const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'
@@ -18,7 +18,7 @@ let copy = 0
 afterEach(() => { globalThis.fetch = originalFetch })
 
 function chain(change = {}) {
-  const state = { chainId: 8453, status: '0x1', token: USDC, from: buyer, to: RECIPIENT, units: priceFor(buyer),
+  const state = { chainId: 8453, status: '0x1', token: USDC, from: buyer, to: RECIPIENT, units: 1010000n,
     time: paid, now: paid + 120, block: 1000, safe: 1100, canonical: blockHash, logs: 1, found: true, ...change }
   const log = index => ({ address: state.token, topics: [TRANSFER, topic(state.from), topic(state.to)],
     data: '0x' + state.units.toString(16).padStart(64, '0'), blockNumber: hex(state.block), blockHash,
@@ -40,10 +40,10 @@ function chain(change = {}) {
   }
 }
 
-async function verify(change, payer = buyer) {
+async function verify(change) {
   chain(change)
   const { readReceipt } = await import('./base.mjs?copy=' + copy++)
-  return validatePass(await readReceipt(hash), payer)
+  return validatePass(await readReceipt(hash))
 }
 
 test('an exact settled payment opens a 24 hour pass', async () => {
@@ -51,7 +51,7 @@ test('an exact settled payment opens a 24 hour pass', async () => {
   assert.equal((await verify({ now: paid + DAY - 1 })).expires, paid + DAY)
 })
 
-for (const [name, change, pattern, payer] of [
+for (const [name, change, pattern] of [
   ['another chain', { chainId: 1 }, /chain ID/],
   ['an unknown transaction', { found: false }, /No receipt/],
   ['a pending transaction the RPC answers with 403', { archive: true }, /No receipt/],
@@ -60,23 +60,20 @@ for (const [name, change, pattern, payer] of [
   ['a reorganized block', { canonical: '0x' + 'e'.repeat(64) }, /canonical/],
   ['another token', { token: stranger }, /No exact/],
   ['another recipient', { to: stranger }, /No exact/],
-  ['one unit too little', { units: priceFor(buyer) - 1n }, /No exact/],
-  ['one unit too much', { units: priceFor(buyer) + 1n }, /No exact/],
+  ['one unit too little', { units: 1009999n }, /No exact/],
+  ['one unit too much', { units: 1010001n }, /No exact/],
   ['a rounded amount', { units: 1000000n }, /No exact/],
-  ['another payer', {}, /No exact/, stranger],
+  ['a self transfer', { from: RECIPIENT }, /No exact/],
+  ['a mint', { from: '0x' + '0'.repeat(40) }, /No exact/],
   ['two matching transfers', { logs: 2 }, /No exact/],
   ['a payment older than Tillday', { time: STARTED - 1, now: STARTED + 60 }, /No exact/],
   ['an expired pass', { now: paid + DAY }, /ended 24 hours/]
 ]) {
-  test('payment check rejects ' + name, () => assert.rejects(verify(change, payer), pattern))
+  test('payment check rejects ' + name, () => assert.rejects(verify(change), pattern))
 }
 
-test('the price is above 1 USDC and at most 1.009999 USDC', () => {
-  for (let value = 1n; value < 20000n; value++) {
-    const price = priceFor('0x' + value.toString(16).padStart(40, '0'))
-    assert.ok(price > 1000000n && price < 1010000n)
-  }
-  assert.throws(() => priceFor(RECIPIENT), /cannot buy/)
+test('the sender is read directly from the paid receipt', async () => {
+  assert.equal((await verify({ from: stranger })).payer, stranger)
 })
 
 test('exports neutralize formulas and markup', () => {

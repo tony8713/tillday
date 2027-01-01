@@ -1,6 +1,7 @@
 export const RECIPIENT = '0x8C28Cf33d9Fd3D0293f963b1cd27e3FF422B425c'
 export const STARTED = 1798728527
 export const DAY = 86400
+export const PRICE = 1010000n
 
 export function normalizeAddress(value) {
   const address = value.trim().toLowerCase()
@@ -18,31 +19,29 @@ export function usdc(units, grouped = true) {
   return (units < 0n ? '-' : '') + (grouped ? whole.toLocaleString('en-US') : whole.toString()) + '.' + fraction
 }
 
-export function priceFor(value) {
-  const payer = normalizeAddress(value)
-  if (payer === RECIPIENT.toLowerCase()) throw new Error('The receiving account cannot buy a pass.')
-  return 1000001n + (BigInt(payer) + 0x54494c4cn) % 9999n
-}
-
 export function matchesOrder(row) {
   return row.to === RECIPIENT.toLowerCase() && row.from !== row.to &&
     /^0x[0-9a-f]{40}$/.test(row.from) && BigInt(row.from) !== 0n &&
-    row.time >= STARTED && row.units === priceFor(row.from)
+    row.time >= STARTED && row.units === PRICE
 }
 
-export function validatePass(receipt, payer) {
-  const buyer = normalizeAddress(payer)
-  const payments = receipt.rows.filter(row => row.from === buyer && matchesOrder(row))
+export function paymentIn(receipt) {
+  const payments = receipt.rows.filter(matchesOrder)
   if (payments.length !== 1) {
-    throw new Error('No exact Tillday payment from that payer in this transaction. Check the payer address and the hash. Do not pay again.')
+    throw new Error('No exact, unique Tillday payment in this transaction. Check the network and transaction hash. Do not pay again.')
   }
-  const expires = receipt.time + DAY
   if (!Number.isSafeInteger(receipt.time) || !Number.isSafeInteger(receipt.now) ||
     receipt.time !== payments[0].time || receipt.now < receipt.time) {
     throw new Error('The payment time could not be verified.')
   }
+  return payments[0]
+}
+
+export function validatePass(receipt) {
+  const payment = paymentIn(receipt)
+  const expires = receipt.time + DAY
   if (receipt.now >= expires) throw new Error('That pass ended 24 hours after payment. A new pass needs a new payment.')
-  return { expires, hash: payments[0].hash, payer: buyer }
+  return { expires, hash: payment.hash, payer: payment.from }
 }
 
 export async function verifyRecipient() {

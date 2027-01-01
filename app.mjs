@@ -1,5 +1,5 @@
 import { readReceipt, readTransfers } from './base.mjs'
-import { DAY, normalizeAddress, priceFor, usdc, validatePass, verifyRecipient } from './checkout.mjs'
+import { DAY, PRICE, normalizeAddress, usdc, validatePass, verifyRecipient } from './checkout.mjs'
 import { buildReport, exportCsv, exportJson, exportPrint, observation, sampleReport, short, utc } from './report.mjs'
 
 const byId = name => document.getElementById(name)
@@ -8,7 +8,6 @@ const plural = (count, word) => count + ' ' + word + (count === 1 ? '' : 's')
 const dateKey = time => utc(time).slice(0, 10)
 const wallet = byId('wallet')
 const day = byId('day')
-const payer = byId('payer')
 const receipt = byId('receipt')
 let lastReport = null
 let pass = null
@@ -38,7 +37,7 @@ function make(tag, text = '', className = '') {
 function markBusy(state) {
   busy = state
   for (const button of document.querySelectorAll('button')) button.disabled = state
-  for (const control of [wallet, day, payer, receipt]) control.readOnly = state
+  for (const control of [wallet, day, receipt]) control.readOnly = state
 }
 
 function metric(label, amount, detail) {
@@ -58,7 +57,7 @@ function displayAccess() {
     : 'Printable HTML report, transfer CSV and JSON for the selected day.'
   byId('pass-state').textContent = report.sample ? '' : unlocked
     ? 'Pass active until ' + utc(pass.expires) + ' UTC. Keep your payment hash to restore it.'
-    : '24 hours of exports · 1 USDC plus a reference under 0.01 USDC and network gas · no refunds. Already paid? Restore here.'
+    : '1.01 USDC plus gas · All wallets for 24 hours. Already paid? Use your transaction hash to restore access.'
 }
 
 function hideInvoice() {
@@ -158,10 +157,9 @@ byId('unlock').addEventListener('click', () => {
   if (!lastReport || lastReport.sample || !lastReport.entries.length) return
   byId('checkout').hidden = false
   byId('checkout').scrollIntoView({ block: 'start' })
-  payer.focus({ preventScroll: true })
+  byId('price').focus({ preventScroll: true })
 })
 
-payer.addEventListener('input', hideInvoice)
 receipt.addEventListener('input', () => message('verify-status'))
 byId('quote').addEventListener('submit', async event => {
   event.preventDefault()
@@ -170,14 +168,13 @@ byId('quote').addEventListener('submit', async event => {
   const version = invoiceVersion
   markBusy(true)
   try {
-    const amount = priceFor(payer.value)
     message('payment-status', 'Confirming the receiving name on Ethereum…')
     const receiver = await verifyRecipient()
     if (version !== invoiceVersion) return
-    byId('amount').textContent = usdc(amount, false)
+    byId('amount').textContent = usdc(PRICE, false)
     byId('receiver').textContent = receiver
     byId('invoice').hidden = false
-    message('payment-status', 'Recipient checked. Send only from ' + short(normalizeAddress(payer.value)) + '.')
+    message('payment-status', 'Recipient verified. Check that your wallet shows this exact Base address and amount.')
   } catch (error) {
     message('payment-status', 'No invoice issued. ' + sentence(error.message) + ' Do not send funds.', true)
   } finally {
@@ -204,12 +201,11 @@ byId('restore').addEventListener('submit', async event => {
   if (busy || !lastReport || lastReport.sample) return
   markBusy(true)
   try {
-    const buyer = normalizeAddress(payer.value)
     const hash = receipt.value.trim().toLowerCase()
     if (!/^0x[0-9a-f]{64}$/.test(hash)) throw new Error('Enter a public Base transaction hash.')
     message('verify-status', 'Checking the transaction on Base…')
     const proof = await readReceipt(hash)
-    const activePass = validatePass(proof, buyer)
+    const activePass = validatePass(proof)
     if (Math.abs(seconds() - proof.now) > 300) throw new Error('Check your clock or try again when the chain is current.')
     if (activePass.expires <= seconds()) throw new Error('This pass has expired.')
     pass = activePass
@@ -218,7 +214,7 @@ byId('restore').addEventListener('submit', async event => {
     hideInvoice()
     byId('offer').scrollIntoView({ block: 'center' })
   } catch (error) {
-    message('verify-status', sentence(error.message), true)
+    message('verify-status', sentence(error.message) + ' Retry this receipt rather than paying twice.', true)
   } finally {
     markBusy(false)
   }
